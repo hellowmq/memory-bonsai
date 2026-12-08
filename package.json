@@ -1,0 +1,38 @@
+{
+  "name": "memory-bonsai",
+  "private": true,
+  "version": "0.1.0",
+  "description": "Turn local AI Agent global memories into a 360° interactive 3D floating-island bonsai with Blender PBR slots and custom GLSL shaders.",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "ai-agent",
+    "memory-visualization",
+    "threejs",
+    "blender",
+    "glsl",
+    "bonsai",
+    "webgl"
+  ],
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "scripts": {
+    "dev": "vite --port 5173",
+    "dev:demo": "vite --mode demo --port 5173",
+    "typecheck": "tsc --noEmit",
+    "test": "node --test tests/*.test.mjs",
+    "build": "tsc --noEmit && vite build",
+    "preview": "vite preview --port 5173",
+    "build:model": "BLENDER=\"${BLENDER_BIN:-$(command -v blender || echo /Applications/Blender.app/Contents/MacOS/Blender)}\" && \"$BLENDER\" --background --factory-startup --python blender/generate_bonsai.py",
+    "export:model": "BLENDER=\"${BLENDER_BIN:-$(command -v blender || echo /Applications/Blender.app/Contents/MacOS/Blender)}\" && \"$BLENDER\" --background --factory-startup assets/memory-bonsai.blend --python blender/export_glb.py"
+  },
+  "dependencies": {
+    "three": "^0.175.0"
+  },
+  "devDependencies": {
+    "@types/three": "^0.175.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.4.6"
+  }
+}

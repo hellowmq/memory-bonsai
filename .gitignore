@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.DS_Store
+*.blend1
+*.blend2
+bonsai.local.json
+.env
+.env.*
+*.log

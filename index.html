@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Memory Bonsai · 记忆盆栽</title>
+  </head>
+  <body data-theme="light">
+    <div id="app">
+      <div id="stage-backdrop" class="stage-backdrop"></div>
+      <div id="canvas-container" class="canvas-container"></div>
+
+      <!-- Top Studio Header -->
+      <header class="top-bar">
+        <div class="brand-cluster glass-pill">
+          <span class="brand-dot" aria-hidden="true"></span>
+          <div class="brand-text">
+            <strong>Memory Bonsai</strong>
+            <span id="memory-status" class="status-sub">正在提炼对你的记忆画像…</span>
+          </div>
+        </div>
+
+        <div class="view-controls glass-pill">
+          <button type="button" id="toggle-tree-btn" class="icon-btn active" title="切换认知结构树">
+            认知树
+          </button>
+          <button type="button" id="toggle-rotate-btn" class="icon-btn active" title="自动缓慢旋转">
+            自动旋转
+          </button>
+          <button type="button" id="reset-camera-btn" class="icon-btn" title="重置360°视角">
+            重置视角
+          </button>
+          <button type="button" id="toggle-settings-btn" class="icon-btn" title="配置盆栽模板与全局参数">
+            ⚙ 配置
+          </button>
+        </div>
+      </header>
+
+      <!-- Deep Config Popover (Config-driven template & reload) -->
+      <section id="settings-popover" class="settings-popover glass-panel hidden" aria-label="盆栽配置">
+        <div class="settings-head">
+          <div>
+            <h3>盆栽视觉配置</h3>
+            <p>默认读取 <code>public/bonsai.config.json</code>，切换风格后刷新生效</p>
+          </div>
+          <button type="button" id="close-settings-btn" class="close-btn" aria-label="关闭配置">✕</button>
+        </div>
+
+        <div class="style-options" id="style-options">
+          <button type="button" class="style-option" data-template="zen-ceramic">
+            <span class="swatch swatch-zen"></span>
+            <span class="style-info">
+              <strong>侘寂陶盆</strong>
+              <small>侘寂水墨 · 宣纸釉彩着色器</small>
+            </span>
+            <span class="style-check">✓</span>
+          </button>
+          <button type="button" class="style-option" data-template="cyber-jade">
+            <span class="swatch swatch-cyber"></span>
+            <span class="style-info">
+              <strong>赛博琉璃</strong>
+              <small>暗夜灵脉 · 菲涅尔晶边着色器</small>
+            </span>
+            <span class="style-check">✓</span>
+          </button>
+          <button type="button" class="style-option" data-template="ghibli-clay">
+            <span class="swatch swatch-clay"></span>
+            <span class="style-info">
+              <strong>手作粘土</strong>
+              <small>吉卜力三段赛璐璐着色器</small>
+            </span>
+            <span class="style-check">✓</span>
+          </button>
+        </div>
+
+        <div class="settings-footer">
+          <button type="button" id="reset-settings-btn" class="ghost-btn">恢复默认</button>
+          <button type="button" id="apply-settings-btn" class="primary-cta settings-apply">保存配置并刷新</button>
+        </div>
+      </section>
+
+      <!-- Left Collapsible Cognitive Tree -->
+      <aside id="tree-panel" class="side-panel left-panel glass-panel" aria-label="我的认知结构树">
+        <div class="panel-header">
+          <div>
+            <h2>我的认知结构树</h2>
+            <p class="panel-hint">盆栽各部位映射对你的了解，已过滤 AI 护栏规则</p>
+          </div>
+        </div>
+
+        <div class="source-filters" id="dimension-filters">
+          <button type="button" class="filter-chip active" data-dimension="all">全部</button>
+          <button type="button" class="filter-chip" data-dimension="decision">决策倾向</button>
+          <button type="button" class="filter-chip" data-dimension="aesthetic">审美偏好</button>
+          <button type="button" class="filter-chip" data-dimension="stack">在用工具</button>
+          <button type="button" class="filter-chip" data-dimension="creation">创作与项目</button>
+        </div>
+
+        <div id="tree-list" class="tree-list"></div>
+      </aside>
+
+      <!-- Right Memory Provenance Drawer -->
+      <aside id="provenance-drawer" class="side-panel right-panel glass-panel hidden" aria-label="认知溯源详情">
+        <div class="drawer-top">
+          <div class="drawer-badges">
+            <span id="drawer-role-badge" class="badge role-badge">叶片</span>
+            <span id="drawer-dim-badge" class="badge source-badge">审美偏好</span>
+          </div>
+          <button type="button" id="close-drawer-btn" class="close-btn" aria-label="关闭详情">✕</button>
+        </div>
+
+        <div id="drawer-lineage" class="lineage-chain"></div>
+
+        <h3 id="drawer-title" class="drawer-title"></h3>
+        <div id="drawer-section" class="drawer-section"></div>
+
+        <div class="drawer-block">
+          <div class="meta-label">对你的理解</div>
+          <div id="drawer-content" class="drawer-content"></div>
+        </div>
+
+        <div class="drawer-block">
+          <div class="meta-label">
+            原始记忆依据 · <span id="drawer-source-label">Codex</span>
+          </div>
+          <div id="drawer-evidence" class="drawer-evidence"></div>
+        </div>
+
+        <div class="drawer-meta">
+          <div class="meta-label">本地全局记忆路径</div>
+          <div class="file-row">
+            <code id="drawer-file" class="file-path"></code>
+            <button type="button" id="copy-path-btn" class="mini-btn">复制</button>
+          </div>
+        </div>
+
+        <div class="drawer-actions">
+          <button type="button" id="filter-same-dim-btn" class="secondary-btn">仅高亮同类认知枝叶</button>
+        </div>
+      </aside>
+
+      <!-- Bottom Floating Watering & Growth Dock -->
+      <footer class="bottom-dock glass-pill">
+        <div class="stage-meter" aria-label="盆栽生长阶段">
+          <span class="stage-label">生长期</span>
+          <div id="stage-dots" class="stage-dots"></div>
+          <span id="stage-name" class="stage-name">抽枝</span>
+        </div>
+
+        <div class="dock-divider"></div>
+
+        <button type="button" id="water-btn" class="primary-cta">
+          <span class="drop-icon">💧</span>
+          <span id="water-btn-text">浇水生长</span>
+        </button>
+
+        <button type="button" id="simulate-memory-btn" class="secondary-cta" title="注入一条模拟新认知并浇水观察结构树更新">
+          ✨ 模拟新认知
+        </button>
+
+        <button type="button" id="replay-sprout-btn" class="ghost-btn" title="回到幼苗期重新体验生长">
+          ↺ 幼苗重播
+        </button>
+      </footer>
+
+      <!-- Hover Tooltip & Toast -->
+      <div id="model-loading" class="model-loading glass-pill">正在加载 Blender 盆栽模型…</div>
+      <div id="hover-tooltip" class="hover-tooltip hidden"></div>
+      <div id="diff-toast" class="diff-toast hidden"></div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

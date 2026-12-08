@@ -1,0 +1,6 @@
+{
+  "template": "zen-ceramic",
+  "modelUrl": "./models/memory-bonsai.glb",
+  "autoRotate": true,
+  "initialGrowthStage": 3
+}
